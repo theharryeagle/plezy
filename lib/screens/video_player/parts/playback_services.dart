@@ -330,6 +330,7 @@ extension _VideoPlayerPlaybackServiceMethods on VideoPlayerScreenState {
     _mediaControlsManager = null;
     if (mediaControlsManager != null) {
       try {
+        await mediaControlsManager.setBackgroundMode(false);
         await mediaControlsManager.clear();
       } catch (e, st) {
         appLogger.w('Failed to clear media controls during initialization rollback', error: e, stackTrace: st);
@@ -589,6 +590,12 @@ extension _VideoPlayerPlaybackServiceMethods on VideoPlayerScreenState {
     final mediaControlsManager = MediaControlsManager();
     _mediaControlsManager = mediaControlsManager;
 
+    final backgroundMode = _backgroundVideoPlaybackEnabled;
+    unawaited(mediaControlsManager.setBackgroundMode(backgroundMode));
+    if (backgroundMode) {
+      unawaited(NotificationPermission.ensure());
+    }
+
     final mediaControlRouter = _buildMediaControlRouter();
 
     // Set up media control event handling
@@ -814,7 +821,7 @@ extension _VideoPlayerPlaybackServiceMethods on VideoPlayerScreenState {
     // Play Next prompt) a play press still reports playing while nothing
     // advances, and a lock taken there keeps a finished item lit until
     // someone comes back.
-    unawaited(_wakelockController.setEnabled(isPlaying && !(player?.state.completed ?? false)));
+    unawaited(_wakelockController.setEnabled(isPlaying && !(player?.state.completed ?? false) && !_hiddenForBackground));
 
     if (isPlaying) {
       // Force a texture refresh on resume to unstick stale frames

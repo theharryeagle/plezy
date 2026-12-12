@@ -1196,11 +1196,11 @@ class ExoPlayerCore(private val activity: Activity) :
         // no video callback, so re-entering STATE_READY (load, and the
         // re-buffer that follows a seek) is its renderer-ready boundary.
         val hasVideoGroup = exoPlayer?.currentTracks?.groups?.any { it.type == C.TRACK_TYPE_VIDEO } == true
-        if (hasVideoGroup) {
+        if (hasVideoGroup && currentVisible) {
           startFrameWatchdog()
         } else {
           if (claimPlaybackOutputReady()) {
-            emitLog("debug", "audio", "Audio-only playback ready")
+            emitLog("debug", "audio", if (hasVideoGroup) "Background audio playback ready" else "Audio-only playback ready")
           }
           stopFrameWatchdog()
           delegate?.onEvent("playback-restart", null)
@@ -2903,7 +2903,9 @@ class ExoPlayerCore(private val activity: Activity) :
       firstFrameRendered = false
       emitLog("debug", "decoder-hang", "Decoder initialized: $decoderName (${initializationDurationMs}ms)")
       logDolbyVisionPlaybackPathIfNeeded(decoderName)
-      startDecoderHangCheck(decoderName, mediaGeneration)
+      if (currentVisible) {
+        startDecoderHangCheck(decoderName, mediaGeneration)
+      }
     }
 
     override fun onAudioDecoderInitialized(
@@ -3045,7 +3047,7 @@ class ExoPlayerCore(private val activity: Activity) :
     cancelDecoderHangCheck()
     if (mediaGeneration != currentMediaGeneration || currentMediaUri == null) return
     decoderHangRunnable = Runnable {
-      if (mediaGeneration != currentMediaGeneration) return@Runnable
+      if (mediaGeneration != currentMediaGeneration || !currentVisible) return@Runnable
       if (firstFrameRendered) return@Runnable
       val uri = currentMediaUri ?: return@Runnable
       val player = exoPlayer ?: return@Runnable

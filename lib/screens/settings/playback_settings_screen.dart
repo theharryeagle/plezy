@@ -277,6 +277,13 @@ class PlaybackSettingsScreen extends StatelessWidget {
         subtitleBuilder: (mode) => '${_specialsOrderingLabel(mode)} · ${t.settings.specialsOrderingDescription}',
         options: SpecialsOrdering.values.map((m) => DialogOption(value: m, title: _specialsOrderingLabel(m))).toList(),
       ),
+      if (isMobile && !PlatformDetector.isAutomotive())
+        SettingSwitchTile(
+          pref: SettingsService.backgroundVideoPlayback,
+          icon: Symbols.headphones_rounded,
+          title: t.settings.backgroundVideoPlayback,
+          subtitle: t.settings.backgroundVideoPlaybackDescription,
+        ),
       if (!isMobile)
         SettingSwitchTile(
           pref: SettingsService.clickVideoTogglesPlayback,

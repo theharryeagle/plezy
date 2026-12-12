@@ -347,6 +347,8 @@
     "autoPlayAndSkip": "Auto-Play & Skip",
     "autoPlayNextEpisode": "Auto-Play Next Episode",
     "autoPlayNextEpisodeDescription": "Start the next episode automatically when one ends",
+    "backgroundVideoPlayback": "Background Audio Playback",
+    "backgroundVideoPlaybackDescription": "Continue playing audio and show lockscreen controls when the screen is off or the app is in the background",
     "shuffleStartsFromBeginning": "Shuffle Starts at Beginning",
     "shuffleStartsFromBeginningDescription": "Start each episode at the beginning when shuffling instead of resuming",
     "playNextCountdown": "Play Next Countdown",

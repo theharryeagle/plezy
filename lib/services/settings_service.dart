@@ -804,6 +804,10 @@ class SettingsService extends BaseSharedPreferencesService {
   static const resumeMusicOnLaunch = BoolPref('resume_music_on_launch', defaultValue: true);
   static const autoPlayNextEpisode = BoolPref('auto_play_next_episode', defaultValue: true);
 
+  /// Keep playing video audio in the background when the screen turns off or
+  /// the app is hidden on mobile/tablet (#367, #3223).
+  static const backgroundVideoPlayback = BoolPref('background_video_playback');
+
   /// Shuffled video queues start every episode at 0:00 instead of resuming
   /// from the server-side view offset (#2303). Off preserves resume behavior.
   static const shuffleStartsFromBeginning = BoolPref('shuffle_starts_from_beginning');
@@ -1526,6 +1530,7 @@ class SettingsService extends BaseSharedPreferencesService {
     musicVolume,
     resumeMusicOnLaunch,
     autoPlayNextEpisode,
+    backgroundVideoPlayback,
     playNextCountdown,
     shuffleStartsFromBeginning,
     gestureBrightnessSwipe,

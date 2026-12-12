@@ -115,7 +115,8 @@ extension _VideoPlayerPlaybackPromptMethods on VideoPlayerScreenState {
       // count down — a zero countdown (#1827), or PiP, where nobody can answer
       // the prompt. With auto-play off, PiP takes the prompt below; it stays
       // hidden in PiP and waits for the viewer to come back (#3150).
-      if (autoPlayEnabled && (skipAutoPlayCountdown || countdownSeconds == 0 || PipService().isPipActive.value)) {
+      if (autoPlayEnabled &&
+          (skipAutoPlayCountdown || countdownSeconds == 0 || PipService().isPipActive.value || _hiddenForBackground)) {
         _logVideoCompleted('action=presentNext autoplay');
         unawaited(_playNext());
         return;
@@ -222,6 +223,7 @@ extension _VideoPlayerPlaybackPromptMethods on VideoPlayerScreenState {
           isHandheld: PlatformDetector.isMobile(context),
           isTv: PlatformDetector.isTV(),
           isAutomotive: isAutomotive,
+          backgroundPlaybackEnabled: _backgroundVideoPlaybackEnabled,
         );
   }
 

@@ -91,6 +91,7 @@ import '../utils/log_redaction_manager.dart';
 import '../utils/immersive_mode_guard.dart';
 import '../utils/live_tv_player_navigation.dart';
 import '../utils/player_utils.dart';
+import '../utils/notification_permission.dart';
 import '../utils/orientation_helper.dart';
 import '../utils/platform_detector.dart';
 import '../utils/provider_extensions.dart';
@@ -1618,6 +1619,12 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     });
   }
 
+  bool get _backgroundVideoPlaybackEnabled =>
+      !PlatformDetector.isTV() &&
+      !PlatformDetector.isAutomotive() &&
+      PlatformDetector.isMobile(context) &&
+      SettingsService.instance.read(SettingsService.backgroundVideoPlayback);
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
@@ -1637,6 +1644,11 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
       case AppLifecycleState.paused:
         if (_shouldSkipForPip) {
           _recordLifecycleState('paused', action: 'skipped_for_pip');
+          break;
+        }
+        if (_backgroundVideoPlaybackEnabled) {
+          unawaited(_wakelockController.setEnabled(false));
+          _recordLifecycleState('paused', action: 'background_audio');
           break;
         }
         // We don't support background playback
@@ -2553,6 +2565,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen>
     HardwareKeyboard.instance.removeHandler(_primeInitializationNavigationFocus);
     _screenFocusNode.dispose();
 
+    _mediaControlsManager?.setBackgroundMode(false);
     _mediaControlsManager?.clear();
     _mediaControlsManager?.dispose();
 
